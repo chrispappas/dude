@@ -26,7 +26,7 @@ export interface Style {
   persp: number
   /** Beats spent blending from one clip into the next. */
   transition: number
-  /** Pull the camera back when a clip would leave the picture. */
+  /** Pull the camera back, by the same amount for every clip, if any would leave the picture. */
   keepInFrame: boolean
 }
 export const STYLE: Style = {
@@ -125,7 +125,8 @@ export function bubblesAt(show: Show, beat: number, body: Skeleton, style: Style
   const past = (delay: number) => skeletonAt(show, Math.max(0, beat - delay))
   const place = (c: Clip, i: number, side: 1 | -1, b: number): Bubble => {
     const mode = BUBBLE_MODES[c.bubbles] ?? BUBBLE_MODES.logo
-    const { p, r } = mode.place(i, side, b, body, past)
+    const pace = mode.once ? Math.max(1, mode.beats / c.beats) : 1
+    const { p, r } = mode.place(i, side, b * pace, body, past)
     const v = scale(p, style.spread)
     const at: Vec3 = mode.world ? p : add(add(add(body.head, across, v[0]), up, v[1]), front, v[2])
     return { p: at, r: r * style.bubble }

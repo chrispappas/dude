@@ -31,49 +31,87 @@ const MID = 400
 /** Limbs only cut away the part beyond the joint, or they would look severed. */
 const CUT_FROM = 0.62
 
-const framings = new Map<string, { zoom: number; x: number; y: number }>()
-/** The least zoom and pan that hold a clip in the picture for its whole length. */
-function framing(c: Clip, style: Style, [w2, h2]: [number, number]) {
+interface Box {
+  x0: number
+  x1: number
+  y0: number
+  y1: number
+}
+const boxes = new Map<string, Box>()
+/** The area a clip covers over its whole length, in units, before any zoom or pan. */
+function extent(c: Clip, style: Style): Box {
   const { yaw, pitch } = { ...CAMERA, ...c.cam }
-  const key = JSON.stringify([c.move, c.bubbles, c.beats, c.speed, c.mirror, yaw, pitch, style, w2 | 0, h2 | 0])
-  const known = framings.get(key)
+  const { limb, head, bubble, spread, follow, persp } = style
+  const key = JSON.stringify([
+    c.move,
+    c.bubbles,
+    c.beats,
+    c.speed,
+    c.mirror,
+    yaw,
+    pitch,
+    limb,
+    head,
+    bubble,
+    spread,
+    follow,
+    persp,
+  ])
+  const known = boxes.get(key)
   if (known) return known
-  const solo: Show = { bpm: 60, style: { ...style, keepInFrame: false }, clips: [{ ...c, cam: { yaw, pitch } }] }
-  let x0 = 0,
-    x1 = 0,
-    y0 = 0,
-    y1 = 0
+  const solo: Show = {
+    bpm: 60,
+    style: { ...style, keepInFrame: false },
+    clips: [{ ...c, body: true, cam: { yaw, pitch } }],
+  }
+  const box: Box = { x0: 0, x1: 0, y0: 0, y1: 0 }
   const beats = Math.min(c.beats, 8)
   const n = Math.ceil(beats * 6)
   for (let i = 0; i < n; i++)
     for (const { op, shapes } of draw(solo, (i / n) * beats, { cx: 0, cy: 0, scale: 1 }))
       if (op === 'fill')
         for (const { x, y, r } of shapes.flat()) {
-          x0 = Math.min(x0, x - r)
-          x1 = Math.max(x1, x + r)
-          y0 = Math.min(y0, -y - r)
-          y1 = Math.max(y1, -y + r)
+          box.x0 = Math.min(box.x0, x - r)
+          box.x1 = Math.max(box.x1, x + r)
+          box.y0 = Math.min(box.y0, -y - r)
+          box.y1 = Math.max(box.y1, -y + r)
         }
-  const w = w2 - 24,
-    h = h2 - 24
-  const zoom = Math.min(1, (2 * w) / (x1 - x0), (2 * h) / (y1 - y0))
-  const pan = (lo: number, hi: number, half: number) =>
-    hi * zoom > half ? half / zoom - hi : lo * zoom < -half ? -half / zoom - lo : 0
-  const f = { zoom, x: pan(x0, x1, w), y: pan(y0, y1, h) }
-  if (framings.size > 400) framings.clear()
-  framings.set(key, f)
-  return f
+  if (boxes.size > 1000) boxes.clear()
+  boxes.set(key, box)
+  return box
 }
+
+const MARGIN = 24
+/**
+ * The zoom that holds every clip of a show in the picture. It is shared, so the figure and the
+ * bubble bar are the same size in each clip and nothing seems to shrink from one to the next.
+ */
+function sharedZoom(show: Show, style: Style, [w2, h2]: [number, number]) {
+  return show.clips.reduce((zoom, c) => {
+    const { x0, x1, y0, y1 } = extent(c, style)
+    return Math.min(zoom, (2 * (w2 - MARGIN)) / (x1 - x0), (2 * (h2 - MARGIN)) / (y1 - y0))
+  }, 1)
+}
+/** How far to slide along one axis so that lo to hi fits within half the picture either side. */
+const pan = (lo: number, hi: number, half: number, zoom: number) =>
+  hi * zoom > half ? half / zoom - hi : lo * zoom < -half ? -half / zoom - lo : 0
 
 /** One dancer at one moment, as an ordered list of paint and erase steps. */
 export function draw(show: Show, beat: number, view: View): Op[] {
   const style: Style = { ...STYLE, ...show.style }
   const m = mixAt(show, beat)
+  const half = style.keepInFrame ? view.half : undefined
+  const zoom = half ? sharedZoom(show, style, half) : 1
   const camera = (c: Clip): Camera => {
     const cam = { ...CAMERA, ...c.cam }
-    if (!style.keepInFrame || !view.half) return cam
-    const f = framing(c, style, view.half)
-    return { ...cam, zoom: cam.zoom * f.zoom, x: cam.x + f.x, y: cam.y + f.y }
+    if (!half) return cam
+    const { x0, x1, y0, y1 } = extent(c, style)
+    return {
+      ...cam,
+      zoom: cam.zoom * zoom,
+      x: cam.x + pan(x0, x1, half[0] - MARGIN, zoom),
+      y: cam.y + pan(y0, y1, half[1] - MARGIN, zoom),
+    }
   }
   const from = camera(m.prev),
     to = camera(m.cur)

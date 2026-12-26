@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   BONES,
   BUBBLE_MODES,
+  BUBBLES,
   build,
   frame,
   hull,
@@ -84,6 +85,43 @@ describe('motion', () => {
   test('bones keep their length mid-blend', () => {
     const s = skeletonAt(show({ move: 'headspin' }, { move: 'groove' }), 4.4)
     expect(Math.hypot(...s.A.knee.map((v, i) => v - s.A.hip[i]))).toBeCloseTo(BONES.thigh, 5)
+  })
+})
+
+describe('size stays the same from clip to clip', () => {
+  const circles = (s: Show, beat: number) =>
+    frame(s, beat, size)
+      .layers[0].ops.filter((o) => o.op === 'fill')
+      .flatMap((o) => o.shapes)
+      .filter((q) => q.length === 1)
+      .map((q) => q[0])
+  const barWidth = (s: Show, beat: number) =>
+    Math.max(...circles(s, beat).map((c) => c.x + c.r)) - Math.min(...circles(s, beat).map((c) => c.x - c.r))
+
+  test.each([1, 2, 4, 8])('Grow out over %i beats ends as the logo bar', (beats) => {
+    const s = show({ bubbles: 'grow', beats }, { bubbles: 'logo' })
+    expect(barWidth(s, beats - 0.001) / barWidth(s, beats + 3)).toBeCloseTo(1, 2)
+  })
+  test('Suck in starts as the logo bar', () => {
+    const s = show({ bubbles: 'logo' }, { bubbles: 'shrink', beats: 1 })
+    expect(barWidth(s, 4) / barWidth(s, 3)).toBeCloseTo(1, 2)
+  })
+  test('the head is one size beside effects that need more room', () => {
+    const s = show(
+      { move: 'standing', bubbles: 'logo' },
+      { move: 'standing', bubbles: 'wings' },
+      { move: 'standing', bubbles: 'none' },
+    )
+    const head = (beat: number) => circles({ ...s, style: { bubble: 0.0001, spread: 1 } }, beat)[0].r
+    expect(head(6)).toBeCloseTo(head(3), 5)
+    expect(head(10)).toBeCloseTo(head(3), 5)
+  })
+  test.each(['pulse', 'spiral', 'snake', 'wings', 'orbit', 'whip'])('%s uses full-size bubbles', (bubbles) => {
+    for (let i = 0; i < 4; i++) {
+      const body = skeletonAt(show({}), 0)
+      const { r } = BUBBLE_MODES[bubbles].place(i, 1, 0.99, body, () => body)
+      expect(Math.abs(r / BUBBLES[i][1] - 1)).toBeLessThan(0.16)
+    }
   })
 })
 

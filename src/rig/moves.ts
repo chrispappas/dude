@@ -17,10 +17,19 @@ const S = (b: number) => sin(b * TAU),
   C = (b: number) => cos(b * TAU)
 const dip = (b: number) => 0.5 + 0.5 * C(b) // 1 on the beat, 0 between beats
 
+/** Arms straight down, legs straight, perfectly still. */
+const STANDING = build({ armA: [[0], [0]], armB: [[0], [0]], legA: [[0], [0]], legB: [[0], [0]] })
+
 // ---------- moves: each maps a beat number to a pose ----------
 const legsApart = (o: PoseSpec, w = 74): PoseSpec => ({ footA: [-w, 34, 0], footB: [w, 34, 0], ...o })
 export const MOVES: Record<string, Move> = {
   logo: { name: 'Logo pose', beats: 4, at: 0, pose: () => POSES.logo },
+  standing: {
+    name: 'Standing',
+    beats: 4,
+    at: 0,
+    pose: () => STANDING,
+  },
   bounce: {
     name: 'Bounce',
     beats: 2,

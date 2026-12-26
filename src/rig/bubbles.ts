@@ -8,7 +8,7 @@ export interface Bubble {
 export interface BubbleMode {
   name: string
   beats: number
-  /** Plays through once per clip, then holds. */
+  /** Plays through once per clip, then holds. Speeds up to finish in clips shorter than `beats`. */
   once?: boolean
   /** `place` returns world positions rather than positions around the head. */
   world?: boolean
@@ -62,7 +62,7 @@ export const BUBBLE_MODES: Record<string, BubbleMode> = {
   spiral: {
     name: 'Galaxy',
     beats: 4,
-    place: (i, sd, b) => ({ p: spun(BUBBLES[i][0], (b * TAU) / 4 - i * 0.62, sd), r: BUBBLES[i][1] * 0.9 }),
+    place: (i, sd, b) => ({ p: spun(BUBBLES[i][0], (b * TAU) / 4 - i * 0.62, sd), r: BUBBLES[i][1] }),
   },
   whip: {
     name: 'Whip',
@@ -107,7 +107,7 @@ export const BUBBLE_MODES: Record<string, BubbleMode> = {
     beats: 1,
     place: (i, sd, b) => {
       const h = Math.exp(-mod(b - i * 0.13, 1) * 4.5)
-      return { p: [sd * BUBBLES[i][0] * (1 + 0.07 * h), 0, 0], r: BUBBLES[i][1] * (0.72 + 0.42 * h) }
+      return { p: [sd * BUBBLES[i][0] * (1 + 0.03 * h), 0, 0], r: BUBBLES[i][1] * (1 + 0.15 * h) }
     },
   },
   snake: {
