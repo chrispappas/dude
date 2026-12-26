@@ -1,0 +1,36 @@
+{
+  "name": "dude",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "oxlint",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "render": "node scripts/render.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/rubik": "^6.0.0",
+    "@fontsource/rubik-mono-one": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "description": "A dancing stick figure that is 3D underneath and always flat on screen",
+  "engines": {
+    "node": ">=22.18"
+  }
+}
