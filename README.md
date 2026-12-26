@@ -82,6 +82,10 @@ Say where bubble `i` (0 is nearest the head) on each `side` (-1 or 1) should be,
 stack: { name: 'Stack', beats: 4, place: (i, side) => ({ p: [side * 60, 130 * (i + 1), 0], r: 60 }) },
 ```
 
+## Deploy
+
+Every push to `main` builds and deploys to [dude.chrispappas.dev](https://dude.chrispappas.dev) through Cloudflare Workers Builds. The settings are in `cloudflare.config.ts`. To deploy by hand, sign in once with `npx cf auth login`, then run `npm run build && npm run deploy`.
+
 ## Credits
 
 The poses were traced from the dancers in Superstar DJ, a 1999 typeface by Font-a-licious. The font itself is not included.

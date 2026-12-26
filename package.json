@@ -10,7 +10,8 @@
     "lint": "oxlint",
     "format": "prettier --write .",
     "test": "vitest run",
-    "render": "node scripts/render.ts"
+    "render": "node scripts/render.ts",
+    "deploy": "cf deploy ./dist"
   },
   "dependencies": {
     "@fontsource-variable/rubik": "^6.0.0",
@@ -23,6 +24,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "cf": "^1.4.0",
     "oxlint": "^1.98.0",
     "prettier": "^3.10.3",
     "typescript": "~7.1.2",
