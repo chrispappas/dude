@@ -178,6 +178,10 @@ main {
   font-size: 13px;
   opacity: 0.75;
 }
+.timeline .add {
+  flex: none;
+  border-style: dashed;
+}
 .timeline .now {
   border-color: var(--accent);
   box-shadow: inset 0 -5px var(--accent);
@@ -224,6 +228,9 @@ main {
 }
 .tile div {
   width: 100%;
+  /* Hovering redraws the picture every frame. A press that starts on a shape which is then replaced
+     never becomes a click, so presses must land on the button itself. */
+  pointer-events: none;
 }
 .tile svg {
   display: block;

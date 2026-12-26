@@ -21,6 +21,15 @@ npm run dev
 | `npm run lint`, `npm run format` | Checks and tidies the code                               |
 | `npm run render`                 | Renders video or stills without a browser                |
 
+## Build a sequence
+
+A show is a row of clips. Each clip is one move plus one bubble effect, for some number of beats.
+
+1. **New sequence** starts you off with one clip holding the logo pose.
+2. Click a tile under **Move** and one under **Bubbles**. They change the selected clip, which is the filled one in the row.
+3. **+ Add clip** puts another on the end and selects it. Choose its move and bubbles the same way.
+4. Click any clip to go back and change it. **Beats** sets how long it lasts.
+
 ## Render from the command line
 
 Every frame is drawn exactly, so nothing drops. Video needs [ffmpeg](https://ffmpeg.org).

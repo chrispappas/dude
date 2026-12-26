@@ -46,7 +46,9 @@ export function reducer(state: StudioState, action: Action): StudioState {
   }
 }
 
-export const NEW_CLIP: Clip = { move: 'groove', bubbles: 'orbit', beats: 4 }
+export const NEW_CLIP: Clip = { move: 'groove', bubbles: 'logo', beats: 4 }
+/** What a new sequence starts with. */
+export const FIRST_CLIP: Clip = { move: 'logo', bubbles: 'logo', beats: 4 }
 
 /** Changes to the clip list, each returning the new show and selection. */
 export const clipEdits = {
@@ -61,6 +63,9 @@ export const clipEdits = {
       show: { ...show, clips: show.clips.toSpliced(selected + 1, 0, clip ?? { ...show.clips[selected] }) },
       selected: selected + 1,
     }),
+  append:
+    (clip: Clip) =>
+    ({ show }: Moment) => ({ show: { ...show, clips: [...show.clips, clip] }, selected: show.clips.length }),
   remove:
     () =>
     ({ show, selected }: Moment) =>

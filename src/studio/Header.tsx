@@ -7,13 +7,14 @@ interface Props {
   canRedo: boolean
   onBpm: (bpm: number) => void
   onPreset: (id: string) => void
+  onNew: () => void
   onUndo: () => void
   onRedo: () => void
 }
 const [MIN, MAX] = LIMITS.bpm
 const clampBpm = (v: number) => Math.min(MAX, Math.max(MIN, Math.round(v)))
 
-export function Header({ bpm, canUndo, canRedo, onBpm, onPreset, onUndo, onRedo }: Props) {
+export function Header({ bpm, canUndo, canRedo, onBpm, onPreset, onNew, onUndo, onRedo }: Props) {
   const [typed, setTyped] = useState<string | null>(null)
   const taps = useRef<number[]>([])
   const commit = () => {
@@ -29,6 +30,7 @@ export function Header({ bpm, canUndo, canRedo, onBpm, onPreset, onUndo, onRedo 
   return (
     <header>
       <h1>Dude</h1>
+      <button onClick={onNew}>New sequence</button>
       <select aria-label="Load a ready-made show" value="" onChange={(e) => onPreset(e.target.value)}>
         <option value="" disabled>
           Load a show…

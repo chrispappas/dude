@@ -6,7 +6,7 @@ import { Header } from './Header.tsx'
 import { LookPanel } from './LookPanel.tsx'
 import { Player } from './player.ts'
 import { Stage } from './Stage.tsx'
-import { clipEdits, initialState, reducer, type Action } from './state.ts'
+import { clipEdits, FIRST_CLIP, initialState, NEW_CLIP, reducer, type Action } from './state.ts'
 import { TileGrid } from './TileGrid.tsx'
 import { Timeline } from './Timeline.tsx'
 import { Transport } from './Transport.tsx'
@@ -93,6 +93,7 @@ export function Studio() {
         canRedo={state.future.length > 0}
         onBpm={(v) => edit((s) => ({ show: { ...s.show, bpm: v } }), 'bpm')}
         onPreset={(id) => load(parseShow({ ...PRESETS[id], bg: show.bg, fg: show.fg }))}
+        onNew={() => load(parseShow({ bpm, bg: show.bg, fg: show.fg, clips: [FIRST_CLIP] }))}
         onUndo={() => dispatch({ type: 'undo' })}
         onRedo={() => dispatch({ type: 'redo' })}
       />
@@ -110,6 +111,7 @@ export function Studio() {
             player={player}
             show={show}
             selected={selected}
+            onAdd={() => edit(clipEdits.append(NEW_CLIP))}
             onSelect={(index) => {
               dispatch({ type: 'select', index })
               player.seekClip(index)
@@ -119,11 +121,11 @@ export function Studio() {
         <div className="panels">
           <ClipPanel clip={clip} index={selected} count={show.clips.length} edit={edit} />
           <section>
-            <h2>Move</h2>
+            <h2>Move for clip {selected + 1}</h2>
             <TileGrid kind="move" chosen={clip.move} bpm={bpm} onChoose={chooseMove} />
           </section>
           <section>
-            <h2>Bubbles</h2>
+            <h2>Bubbles for clip {selected + 1}</h2>
             <TileGrid kind="bubbles" chosen={clip.bubbles} bpm={bpm} onChoose={chooseBubbles} />
           </section>
           <LookPanel

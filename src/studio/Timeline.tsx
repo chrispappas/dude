@@ -7,8 +7,9 @@ interface Props {
   show: Show
   selected: number
   onSelect: (index: number) => void
+  onAdd: () => void
 }
-export function Timeline({ player, show, selected, onSelect }: Props) {
+export function Timeline({ player, show, selected, onSelect, onAdd }: Props) {
   const now = usePlayer(player, (p) => p.clipIndex)
   const row = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -31,6 +32,9 @@ export function Timeline({ player, show, selected, onSelect }: Props) {
           </span>
         </button>
       ))}
+      <button className="add" onClick={onAdd}>
+        + Add clip
+      </button>
     </div>
   )
 }

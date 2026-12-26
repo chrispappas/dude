@@ -1,6 +1,6 @@
 import { CAMERA, LIMITS, type Camera, type Clip } from '../rig/index.ts'
 import { Slider } from './Slider.tsx'
-import { clipEdits, NEW_CLIP, type Action } from './state.ts'
+import { clipEdits, type Action } from './state.ts'
 
 const CAMERA_SLIDERS: { key: keyof Camera; label: string; step: number; range?: [number, number] }[] = [
   { key: 'yaw', label: 'Camera turn', step: 1 },
@@ -19,9 +19,10 @@ export function ClipPanel({ clip, index, count, edit }: Props) {
   const set = (change: Partial<Clip>, group?: string) => edit(clipEdits.update(change), group)
   return (
     <section>
-      <h2>Clip</h2>
+      <h2>
+        Clip {index + 1} of {count}
+      </h2>
       <div className="row">
-        <button onClick={() => edit(clipEdits.insert(NEW_CLIP))}>Add</button>
         <button onClick={() => edit(clipEdits.insert())}>Duplicate</button>
         <button disabled={index === 0} onClick={() => edit(clipEdits.shift(-1))}>
           Move earlier

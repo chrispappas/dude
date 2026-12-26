@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { Show } from '../src/rig/index.ts'
-import { clipEdits, initialState, reducer, type Action, type StudioState } from '../src/studio/state.ts'
+import { clipEdits, initialState, NEW_CLIP, reducer, type Action, type StudioState } from '../src/studio/state.ts'
 
 const show: Show = { bpm: 100, clips: ['logo', 'groove', 'wave'].map((move) => ({ move, bubbles: 'logo', beats: 4 })) }
 const run = (...actions: Action[]) => actions.reduce<StudioState>(reducer, initialState(show))
@@ -26,6 +26,9 @@ test('clips can be moved, copied and removed', () => {
   expect(moves(later)).toEqual(['groove', 'logo', 'wave'])
   expect(later.selected).toBe(1)
   expect(moves(run({ type: 'edit', change: clipEdits.insert() }))).toEqual(['logo', 'logo', 'groove', 'wave'])
+  const added = run({ type: 'edit', change: clipEdits.append(NEW_CLIP) })
+  expect(moves(added)).toEqual(['logo', 'groove', 'wave', NEW_CLIP.move])
+  expect(added.selected).toBe(3)
   const last = run({ type: 'select', index: 2 }, { type: 'edit', change: clipEdits.remove() })
   expect(moves(last)).toEqual(['logo', 'groove'])
   expect(last.selected).toBe(1)
